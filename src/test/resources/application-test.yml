@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: nexus-backend-test
+  
+  # TestContainers will override these
+  datasource:
+    url: jdbc:postgresql://localhost:5432/nexus_test
+    username: test
+    password: test
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        default_schema: public
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  
+  # Disable Flyway for tests (we'll use ddl-auto)
+  flyway:
+    enabled: false
+  
+  graphql:
+    graphiql:
+      enabled: false
+  
+  security:
+    jwt:
+      secret: test-secret-key-for-testing-only
+      expiration: 3600000 # 1 hour
+      refresh-expiration: 86400000 # 24 hours
+
+logging:
+  level:
+    com.systech.nexus: DEBUG
+    org.springframework.graphql: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.springframework.test: DEBUG
+    org.testcontainers: INFO

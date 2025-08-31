@@ -1,0 +1,394 @@
+# NEXUS Backend HRMS - GraphQL Schema
+# Monolithic Spring Boot application with comprehensive HR management
+
+# Scalar Types
+scalar Date
+scalar DateTime
+scalar UUID
+scalar Decimal
+
+# Employee Management Types
+type Department {
+    id: ID!
+    name: String!
+    description: String
+    manager: Employee
+    isActive: Boolean!
+    employees: [Employee!]!
+    positions: [Position!]!
+    employeeCount: Int!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+type Position {
+    id: ID!
+    title: String!
+    description: String
+    department: Department
+    level: String
+    isActive: Boolean!
+    employees: [Employee!]!
+    employeeCount: Int!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+type Employee {
+    id: ID!
+    employeeCode: String!
+    firstName: String!
+    lastName: String!
+    middleName: String
+    fullName: String!
+    email: String!
+    phone: String
+    dateOfBirth: Date
+    hireDate: Date!
+    terminationDate: Date
+    department: Department
+    position: Position
+    manager: Employee
+    employmentType: String!
+    status: String!
+    salary: Decimal
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+# System Management Types
+type Role {
+    id: ID!
+    name: String!
+    description: String
+    isActive: Boolean!
+    permissions: [Permission!]!
+    users: [User!]!
+    userCount: Int!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+type Permission {
+    id: ID!
+    name: String!
+    resource: String!
+    action: String!
+    description: String
+    roles: [Role!]!
+    createdAt: DateTime!
+}
+
+type User {
+    id: ID!
+    username: String!
+    employee: Employee
+    isActive: Boolean!
+    isLocked: Boolean!
+    failedLoginAttempts: Int!
+    lastLogin: DateTime
+    roles: [Role!]!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+# Leave Management Types
+type LeaveType {
+    id: ID!
+    name: String!
+    code: String!
+    description: String
+    maxDaysPerYear: Int
+    carryForwardAllowed: Boolean!
+    maxCarryForwardDays: Int
+    requiresMedicalCertificate: Boolean!
+    isPaid: Boolean!
+    isActive: Boolean!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+type LeaveRequest {
+    id: ID!
+    employee: Employee!
+    leaveType: LeaveType!
+    startDate: Date!
+    endDate: Date!
+    totalDays: Decimal!
+    reason: String
+    status: String!
+    appliedAt: DateTime!
+    approver: Employee
+    approvedAt: DateTime
+    rejectionReason: String
+    medicalCertificateProvided: Boolean!
+    emergencyContactNotified: Boolean!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+# Payroll Management Types
+type SalaryComponent {
+    id: ID!
+    name: String!
+    code: String!
+    componentType: String!
+    isTaxable: Boolean!
+    isPercentage: Boolean!
+    defaultPercentage: Decimal
+    isActive: Boolean!
+    createdAt: DateTime!
+    updatedAt: DateTime!
+}
+
+# Input Types for Mutations
+input CreateDepartmentInput {
+    name: String!
+    description: String
+    managerId: UUID
+}
+
+input UpdateDepartmentInput {
+    name: String!
+    description: String
+    managerId: UUID
+}
+
+input CreatePositionInput {
+    title: String!
+    description: String
+    departmentId: UUID!
+    level: String
+}
+
+input UpdatePositionInput {
+    title: String!
+    description: String
+    departmentId: UUID!
+    level: String
+}
+
+input CreateEmployeeInput {
+    employeeCode: String!
+    firstName: String!
+    lastName: String!
+    middleName: String
+    email: String!
+    phone: String
+    dateOfBirth: Date
+    hireDate: Date!
+    departmentId: UUID
+    positionId: UUID
+    managerId: UUID
+    employmentType: String
+    salary: Decimal
+}
+
+input UpdateEmployeeInput {
+    firstName: String!
+    lastName: String!
+    middleName: String
+    email: String!
+    phone: String
+    dateOfBirth: Date
+    departmentId: UUID
+    positionId: UUID
+    managerId: UUID
+    employmentType: String
+    salary: Decimal
+}
+
+input CreateRoleInput {
+    name: String!
+    description: String
+}
+
+input UpdateRoleInput {
+    name: String!
+    description: String
+}
+
+input CreatePermissionInput {
+    name: String!
+    resource: String!
+    action: String!
+    description: String
+}
+
+input CreateLeaveTypeInput {
+    name: String!
+    code: String!
+    description: String
+    maxDaysPerYear: Int
+    carryForwardAllowed: Boolean = false
+    maxCarryForwardDays: Int
+    requiresMedicalCertificate: Boolean = false
+    isPaid: Boolean = true
+}
+
+input UpdateLeaveTypeInput {
+    name: String!
+    code: String!
+    description: String
+    maxDaysPerYear: Int
+    carryForwardAllowed: Boolean!
+    maxCarryForwardDays: Int
+    requiresMedicalCertificate: Boolean!
+    isPaid: Boolean!
+}
+
+input CreateLeaveRequestInput {
+    employeeId: UUID!
+    leaveTypeId: UUID!
+    startDate: Date!
+    endDate: Date!
+    totalDays: Decimal!
+    reason: String
+}
+
+input CreateSalaryComponentInput {
+    name: String!
+    code: String!
+    componentType: String!
+    isTaxable: Boolean = true
+    isPercentage: Boolean = false
+    defaultPercentage: Decimal
+}
+
+input UpdateSalaryComponentInput {
+    name: String!
+    code: String!
+    componentType: String!
+    isTaxable: Boolean!
+    isPercentage: Boolean!
+    defaultPercentage: Decimal
+}
+
+# Filter and Pagination Types
+input EmployeeFilter {
+    departmentId: UUID
+    positionId: UUID
+    managerId: UUID
+    status: String
+    employmentType: String
+    searchTerm: String
+}
+
+input Pagination {
+    page: Int = 0
+    size: Int = 20
+    sort: String = "createdAt"
+    direction: String = "ASC"
+}
+
+type EmployeeConnection {
+    content: [Employee!]!
+    totalElements: Int!
+    totalPages: Int!
+    number: Int!
+    size: Int!
+    first: Boolean!
+    last: Boolean!
+}
+
+# Root Query Type
+type Query {
+    # Department Queries
+    departments: [Department!]!
+    department(id: UUID!): Department
+    departmentByName(name: String!): Department
+    
+    # Position Queries
+    positions: [Position!]!
+    position(id: UUID!): Position
+    positionsByDepartment(departmentId: UUID!): [Position!]!
+    
+    # Employee Queries
+    employees(filter: EmployeeFilter, pagination: Pagination): EmployeeConnection!
+    employee(id: UUID!): Employee
+    employeeByCode(code: String!): Employee
+    employeeByEmail(email: String!): Employee
+    
+    # Role Queries
+    roles: [Role!]!
+    role(id: UUID!): Role
+    roleByName(name: String!): Role
+    
+    # Permission Queries
+    permissions: [Permission!]!
+    permission(id: UUID!): Permission
+    permissionsByResource(resource: String!): [Permission!]!
+    
+    # User Queries
+    users: [User!]!
+    user(id: UUID!): User
+    userByUsername(username: String!): User
+    
+    # Leave Type Queries
+    leaveTypes: [LeaveType!]!
+    leaveType(id: UUID!): LeaveType
+    leaveTypeByCode(code: String!): LeaveType
+    paidLeaveTypes: [LeaveType!]!
+    
+    # Leave Request Queries
+    leaveRequests: [LeaveRequest!]!
+    leaveRequest(id: UUID!): LeaveRequest
+    leaveRequestsByEmployee(employeeId: UUID!): [LeaveRequest!]!
+    pendingLeaveRequests: [LeaveRequest!]!
+    
+    # Salary Component Queries
+    salaryComponents: [SalaryComponent!]!
+    salaryComponent(id: UUID!): SalaryComponent
+    salaryComponentByCode(code: String!): SalaryComponent
+    earningComponents: [SalaryComponent!]!
+    deductionComponents: [SalaryComponent!]!
+}
+
+# Root Mutation Type
+type Mutation {
+    # Department Mutations
+    createDepartment(input: CreateDepartmentInput!): Department!
+    updateDepartment(id: UUID!, input: UpdateDepartmentInput!): Department!
+    deactivateDepartment(id: UUID!): Boolean!
+    activateDepartment(id: UUID!): Boolean!
+    
+    # Position Mutations
+    createPosition(input: CreatePositionInput!): Position!
+    updatePosition(id: UUID!, input: UpdatePositionInput!): Position!
+    deactivatePosition(id: UUID!): Boolean!
+    activatePosition(id: UUID!): Boolean!
+    
+    # Employee Mutations
+    createEmployee(input: CreateEmployeeInput!): Employee!
+    updateEmployee(id: UUID!, input: UpdateEmployeeInput!): Employee!
+    deactivateEmployee(id: UUID!): Boolean!
+    activateEmployee(id: UUID!): Boolean!
+    
+    # Role Mutations
+    createRole(input: CreateRoleInput!): Role!
+    updateRole(id: UUID!, input: UpdateRoleInput!): Role!
+    deactivateRole(id: UUID!): Boolean!
+    activateRole(id: UUID!): Boolean!
+    addPermissionToRole(roleId: UUID!, permissionId: UUID!): Role!
+    removePermissionFromRole(roleId: UUID!, permissionId: UUID!): Role!
+    
+    # Permission Mutations
+    createPermission(input: CreatePermissionInput!): Permission!
+    
+    # Leave Type Mutations
+    createLeaveType(input: CreateLeaveTypeInput!): LeaveType!
+    updateLeaveType(id: UUID!, input: UpdateLeaveTypeInput!): LeaveType!
+    deactivateLeaveType(id: UUID!): Boolean!
+    activateLeaveType(id: UUID!): Boolean!
+    
+    # Leave Request Mutations
+    createLeaveRequest(input: CreateLeaveRequestInput!): LeaveRequest!
+    approveLeaveRequest(id: UUID!, comment: String): LeaveRequest!
+    rejectLeaveRequest(id: UUID!, reason: String!): LeaveRequest!
+    
+    # Salary Component Mutations
+    createSalaryComponent(input: CreateSalaryComponentInput!): SalaryComponent!
+    updateSalaryComponent(id: UUID!, input: UpdateSalaryComponentInput!): SalaryComponent!
+    deactivateSalaryComponent(id: UUID!): Boolean!
+    activateSalaryComponent(id: UUID!): Boolean!
+}
